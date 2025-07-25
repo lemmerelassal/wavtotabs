@@ -321,7 +321,9 @@ func main() {
 	//peaks := ExtractPeaks(pcmbuffer, 0.35)
 
 	//	peaks := ExtractPeaksSilence(pcmbuffer)
-	peaks := ExtractPeaksWindow(pcmbuffer)
+	//	peaks := ExtractPeaksWindow(pcmbuffer)
+
+	peaks := ExtractIntegrals(pcmbuffer)
 
 	//ExtractFrequenciesNew(pcmbuffer, peaks)
 
