@@ -22,6 +22,8 @@ type PCMSample struct {
 	sec float64
 
 	lhs, rhs int
+
+	freq float64
 }
 
 type FFTResult struct {
@@ -278,7 +280,7 @@ func SaveToMidi(filename string, notes []*Note) {
 
 		key := noteToKey(e.Desc, e.Octave)
 		tr.Add(delta, midi.NoteOn(0, key, 100))
-		durationTicks := uint32(300 * ticksPerQ / 1000) // fixed 300 ms
+		durationTicks := uint32(333 * ticksPerQ / 1000) // fixed 300 ms
 		tr.Add(durationTicks, midi.NoteOff(0, key))
 	}
 
@@ -300,7 +302,7 @@ func main() {
 
 	//MagicPowder_250705.wav
 
-	f, err := os.Open("bandicam 2025-07-10 20-08-58-990.wav")
+	f, err := os.Open("bandicam 2025-07-23 15-39-03-549.wav")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -327,9 +329,9 @@ func main() {
 
 	//ExtractFrequenciesNew(pcmbuffer, peaks)
 
-	frequencies := ExtractFrequencies(pcmbuffer, peaks)
+	//frequencies := ExtractFrequencies(pcmbuffer, peaks)
 
-	n := ExtractNotes(frequencies)
+	n := ExtractNotes(peaks)
 
 	SaveToMidi("output.mid", n)
 	fmt.Println("MIDI file written to output.mid")

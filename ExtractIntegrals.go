@@ -8,13 +8,14 @@ import (
 type Integral struct {
 	start, end int
 	sec        float64
+	freq       float64
 
 	sum int
 }
 
 const BeatsPerMinute = 180
 
-func ExtractIntegrals(in []*PCMSample) []*PCMSample {
+func ExtractIntegrals(in []*PCMSample) []*FFTResult {
 
 	temp := []*Integral{}
 	cur := 0
@@ -41,7 +42,7 @@ func ExtractIntegrals(in []*PCMSample) []*PCMSample {
 
 		}
 
-		temp = append(temp, &Integral{start: start, end: cur, sum: sum, sec: float64(start) / 48000})
+		temp = append(temp, &Integral{start: start, end: cur, sum: sum, sec: float64(start) / 48000, freq: float64(48000) / float64(cur-start+1)})
 
 		cur++
 
@@ -62,24 +63,24 @@ func ExtractIntegrals(in []*PCMSample) []*PCMSample {
 
 	secDiff := 1.0 / bps
 
-	res := []*PCMSample{}
+	res := []*FFTResult{}
 	for _, e := range filtered {
 
 		found := false
 
 		for _, f := range res {
-			if math.Abs(e.sec-f.sec) < secDiff {
+			if math.Abs(e.sec-f.Sec) < secDiff {
 				found = true
 			}
 		}
 
 		if !found {
-			res = append(res, &PCMSample{v: e.sum, idx: e.start, sec: e.sec})
+			res = append(res, &FFTResult{Sec: e.sec, Freq: e.freq, Mag: 1})
 		}
 
 	}
 
-	sort.SliceStable(res, func(i, j int) bool { return res[i].sec < res[j].sec })
+	sort.SliceStable(res, func(i, j int) bool { return res[i].Sec < res[j].Sec })
 
 	return res
 
