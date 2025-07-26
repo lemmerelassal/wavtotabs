@@ -13,9 +13,14 @@ type Integral struct {
 	sum int
 }
 
+type Averaged struct {
+	sec, freq float64
+	count     int
+}
+
 const BeatsPerMinute = 180
 
-func ExtractIntegrals(in []*PCMSample) []*FFTResult {
+func ExtractIntegrals(in []*PCMSample) []*Averaged {
 
 	temp := []*Integral{}
 	cur := 0
@@ -63,24 +68,34 @@ func ExtractIntegrals(in []*PCMSample) []*FFTResult {
 
 	secDiff := 1.0 / bps
 
-	res := []*FFTResult{}
+	res := []*Averaged{}
 	for _, e := range filtered {
 
 		found := false
 
 		for _, f := range res {
-			if math.Abs(e.sec-f.Sec) < secDiff {
+			if math.Abs(e.sec-f.sec) < secDiff {
 				found = true
+
+				if f.count < 50 {
+
+					t := float64(f.count) * f.freq
+					t += e.freq
+					f.count++
+					f.freq = t / float64(f.count)
+				}
+
+				break
 			}
 		}
 
 		if !found {
-			res = append(res, &FFTResult{Sec: e.sec, Freq: e.freq, Mag: 1})
+			res = append(res, &Averaged{sec: e.sec, freq: e.freq, count: 1})
 		}
 
 	}
 
-	sort.SliceStable(res, func(i, j int) bool { return res[i].Sec < res[j].Sec })
+	sort.SliceStable(res, func(i, j int) bool { return res[i].sec < res[j].sec })
 
 	return res
 

@@ -189,7 +189,7 @@ func ExtractFrequenciesNew(in []*PCMSample, peaks []*PCMSample) []*FFTResult {
 
 }
 
-func ExtractNotes(in []*FFTResult) []*Note {
+func ExtractNotes(in []*Averaged) []*Note {
 	notes := []*Note{
 		&Note{Desc: "C", Octave: 0, Freq: 16.35},
 		&Note{Desc: "C#", Octave: 0, Freq: 17.32},
@@ -211,7 +211,7 @@ func ExtractNotes(in []*FFTResult) []*Note {
 		found := false
 		octave := 0
 
-		f := note.Freq
+		f := note.freq
 
 		for !found {
 
@@ -227,7 +227,7 @@ func ExtractNotes(in []*FFTResult) []*Note {
 				for _, e := range notes {
 					d := math.Abs(e.Freq - f)
 					if d < distance {
-						output = &Note{Sec: float64(note.Sec), Desc: e.Desc, Octave: octave, Freq: note.Freq}
+						output = &Note{Sec: float64(note.sec), Desc: e.Desc, Octave: octave, Freq: note.freq}
 						distance = d
 					}
 				}
@@ -302,7 +302,7 @@ func main() {
 
 	//MagicPowder_250705.wav
 
-	f, err := os.Open("bandicam 2025-07-23 15-39-03-549.wav")
+	f, err := os.Open("bandicam 2025-07-10 20-08-58-990.wav")
 	if err != nil {
 		log.Fatal(err)
 	}
